@@ -53,7 +53,7 @@ export default function StudyFlowApp() {
     setOutputText('');
 
     try {
-      const response = await fetch('http://localhost:5001/api/generate', {
+      const response = await fetch('https://studyflow-backend-79oq.onrender.com/api/generate', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

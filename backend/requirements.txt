@@ -1,0 +1,6 @@
+flask
+flask-cors
+openai
+gunicorn
+google-generativeai
+python-dotenv
