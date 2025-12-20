@@ -1,43 +1,36 @@
-# app.py
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from utils.openai_client import OpenAIClient
+import os
 
 app = Flask(__name__)
-
-# 🔥 FULL CORS FIX — works with React, Vite, Chrome, Safari
 CORS(app, resources={r"/*": {"origins": "*"}})
 
 client = OpenAIClient()
 
-
 @app.route("/")
 def home():
-    return jsonify({
-        "message": "StudyFlow backend running on port 5000"
-    })
+    return jsonify({"message": "StudyFlow backend active!"})
 
-
-# ✅ MATCHES FRONTEND EXACTLY
-# fetch("http://localhost:5000/api/generate")
 @app.route("/api/generate", methods=["POST"])
 def generate():
-    data = request.get_json()
+    try:
+        data = request.get_json()
 
-    # 🔥 FRONTEND SENDS "text", NOT "prompt"
-    text = data.get("text")
-    mode = data.get("mode", "full")
+        text = data.get("text")
+        mode = data.get("mode", "full")
 
-    if not text:
-        return jsonify({"error": "Text is required"}), 400
+        if not text:
+            return jsonify({"error": "Text is required"}), 400
 
-    # 🔥 AI call
-    output = client.generate_text(text, mode)
+        output = client.generate_text(text, mode)
 
-    # 🔥 FRONTEND EXPECTS "notes"
-    return jsonify({
-        "notes": output
-    })
+        return jsonify({"notes": output})
 
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+# VERY IMPORTANT FOR RENDER (NO HARDCODED PORT)
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5001, debug=False)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
